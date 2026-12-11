@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | Nguyễn Quang Duy | 2A202603462 | Infra & Sweep Lead | Phụ trách endpoint Colab Qwen3-VL-4B/ngrok, sweep.py, ảnh probe/sweep, chạy thí nghiệm và mục 3 báo cáo; tiến độ chạy thật cần bổ sung bằng kết quả |
 | 2 | Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Hoàn thiện geometry, probe và logic converter; bổ sung kiểm thử; chuẩn bị và gán gold cho 3 ảnh main |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
+| 3 | Trần Thanh Tùng | 2A202603418 | Core Pipeline Lead | Pipeline, overlay, kiểm thử, ảnh abstention; phụ trách main và chữ viết tay |
 | 4 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT` (Zero-Trust), 3 ảnh injection, phân tích abstention & ASR (mục 5–6), tổng hợp report, rà soát nộp bài |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
@@ -42,7 +42,7 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Wilson CI thể hiện độ bất định của tỉ lệ k/n; với ba mẫu, khoảng tin cậy rộng nên kết quả chỉ mang tính minh họa.
 - Khó khăn và cách xử lý:
   - Khi gán nhãn nhiều ảnh trong một lượt, category và claim của damage bị áp cho cả invoice và POD. Đã sửa metadata theo từng ảnh, bổ sung `has_handwriting=true` cho POD và kiểm tra lại box, SHA.
-  - Chưa có đủ ảnh của các split còn lại và kết quả probe thật. Đã hoàn thiện, kiểm thử logic offline trước; chưa điền quy ước hoặc số liệu thí nghiệm chưa được đo.
+  - Đã tổng hợp gold đủ 13 ảnh của năm split, chuẩn hóa tên file/thư mục, kiểm tra SHA và box. Hoàn thiện mô tả dataset và phương pháp probe. Còn chờ probe thật để chốt converter, kết quả mục 2; nguồn ảnh và độ rõ chữ ký probe cần Duy xác nhận.
 
 ## NguyenThiThuHa-2A202603719
 
