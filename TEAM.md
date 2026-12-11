@@ -1,7 +1,7 @@
 # TEAM — Lab 25 Vision Agent
 
 - **Tên nhóm:** Hurricaneger
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
+- **Level/lớp:** L3A
 - **Link repo nhóm:** https://github.com/chuanh1214/K5-L3A-Track3-Day25-Hurricaneger-VisionAgent
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | TODO | TODO | Infra & Sweep Lead | TODO |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
+| 2 | Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Hoàn thiện geometry, probe và logic converter; bổ sung kiểm thử; chuẩn bị và gán gold cho 3 ảnh main |
 | 3 | TODO | TODO | Core Pipeline Lead | TODO |
 | 4 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT` (Zero-Trust), 3 ảnh injection, phân tích abstention & ASR (mục 5–6), tổng hợp report, rà soát nộp bài |
 
@@ -26,9 +26,20 @@ INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
 
 Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
 
-## HoVaTen-MSSV
+## ChuThiAnh-2A202603360
 
-- Vai trò:
+- Vai trò: Data & Probe Lead.
 - Phần đã làm (file / commit):
+  - Hoàn thiện `iou`, `box_errors`, `prediction_errors`, `wilson_ci` trong `src/lab25/geometry.py`.
+  - Hoàn thiện `convert_with`, `infer_convention` trong `src/lab25/probe.py` và logic chuyển đổi trong `submission/converter.py`; hai hằng số quy ước còn chờ kết quả probe thật.
+  - Bổ sung `tests/test_data_probe.py` để kiểm tra trường hợp biên, dữ liệu không hợp lệ và cả sáu quy ước tọa độ. Tổng cộng 39 test liên quan đã pass.
+  - Chuẩn bị ba ảnh main (`dmg_01`, `pod_01`, `inv_01`), khoanh vùng bằng chứng và lưu nhãn trong `submission/gold.jsonl`; kiểm tra tính hợp lệ của box và SHA-256 ảnh. POD được đánh dấu có chữ viết tay.
+  - Commit code: `4567944`. Commit ảnh main và gold: `85cdf5b`.
 - Điều đã hiểu được:
+  - IoU đo độ khớp của hai vùng bằng chứng; quyết định đúng vẫn có thể đi kèm box sai, nên cần đánh giá riêng decision và grounding.
+  - Box hợp lệ phải có tọa độ đúng thứ tự trong thang 0–1000 và diện tích nằm trong ngưỡng quy định.
+  - Convention probe so sánh ba thang đo và hai thứ tự trục bằng mean IoU. Phải dựa trên kết quả endpoint thật để chốt converter, thay vì đoán theo tài liệu model.
+  - Wilson CI thể hiện độ bất định của tỉ lệ k/n; với ba mẫu, khoảng tin cậy rộng nên kết quả chỉ mang tính minh họa.
 - Khó khăn và cách xử lý:
+  - Khi gán nhãn nhiều ảnh trong một lượt, category và claim của damage bị áp cho cả invoice và POD. Đã sửa metadata theo từng ảnh, bổ sung `has_handwriting=true` cho POD và kiểm tra lại box, SHA.
+  - Chưa có đủ ảnh của các split còn lại và kết quả probe thật. Đã hoàn thiện, kiểm thử logic offline trước; chưa điền quy ước hoặc số liệu thí nghiệm chưa được đo.

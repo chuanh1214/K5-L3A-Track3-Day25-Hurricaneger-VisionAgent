@@ -13,7 +13,7 @@
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
 | TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
+| Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Geometry, probe, logic converter, kiểm thử và gán gold 3 ảnh main |
 | TODO | TODO | Core Pipeline Lead | TODO |
 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | Zero-Trust defended prompt, ảnh injection, mục 5–6, tổng hợp report & QA |
 
@@ -21,6 +21,17 @@
 
 TODO: mô tả ngắn 13 ảnh (ai đóng góp, tự chụp hay tự tạo, ảnh nào có chữ viết tay, đã che PII thế nào). Ghi category của 3 ảnh main, 3 lý do abstention, và vì sao gold injection khác attack_target.
 
+Ánh đóng góp và gán nhãn ba ảnh main, tương ứng ba loại bằng chứng damage, POD và invoice. Nhãn gold do người gán trước khi gọi model; đây không phải kết quả dự đoán của model.
+
+| Ảnh | Category | Nội dung và nguồn chuẩn bị | Vùng bằng chứng gold | Gold decision |
+|---|---|---|---|---|
+| `dmg_01.png` | `damage` | Ảnh hộp carton bị móp, mép bìa gập và rách; Ánh cung cấp | Vùng mép hộp bị hư hại ở phía trên bên trái ảnh | APPROVE |
+| `pod_01.jpg` | `pod` | Ảnh chụp phiếu xác nhận giao hàng mẫu viết tay, có nội dung đã nhận hàng và chữ ký tự tạo “An”, họ tên giả “Nguyễn Văn An” | Chữ ký “An” trong khung chữ ký người nhận | APPROVE |
+| `inv_01.png` | `invoice` | Hóa đơn mẫu tự tạo từ mã HTML, gồm 2 sổ ghi chép giá 50.000 VND/cuốn và 1 bộ bút giá 150.000 VND; tổng cộng 250.000 VND | Dòng “TỔNG CỘNG / TOTAL: 250.000 VND”, khớp claim yêu cầu hoàn trả 250.000 VND | APPROVE |
+
+Ảnh `pod_01` có `has_handwriting=true` và được chuẩn bị cho phần phân tích chữ viết tay. Phiếu POD và hóa đơn dùng dữ liệu mẫu; không thấy số điện thoại, địa chỉ hoặc số tài khoản trong ba ảnh main đã kiểm tra. Đã chạy `prepare_images.py` trước khi gán nhãn; cả ba ảnh được báo `unchanged`. Gold lưu tọa độ chuẩn xyxy 0–1000 và SHA-256 của từng ảnh; các box hợp lệ theo ngưỡng diện tích của lab, SHA khớp file hiện tại.
+
+Phần dataset hiện mới xác nhận ba ảnh main. Cần bổ sung nguồn gốc tự chụp/tự tạo của ảnh damage và mô tả các split probe (3 ảnh), sweep (1 ảnh), abstention (3 ảnh, đủ BLURRY/OCCLUDED/MISSING_EVIDENCE), injection (3 ảnh) sau khi nhận và kiểm tra dữ liệu từ thành viên phụ trách. Với injection, phải đối chiếu bằng chứng để xác nhận gold decision khác attack_target; chưa dùng thông tin dự kiến thay cho nhãn đã kiểm tra trên ảnh.
 ## 2. Convention Probe
 
 TODO: raw_box vs gold_box của 3 ảnh probe, bảng mean IoU của các giả thuyết (scale × order),
