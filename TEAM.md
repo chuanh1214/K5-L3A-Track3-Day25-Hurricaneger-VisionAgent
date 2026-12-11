@@ -63,3 +63,21 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Ban đầu không tự chụp được ảnh; thử ảnh nền tạo bằng Gemini nhưng nhóm thấy rủi ro bị coi là ảnh synthetic, nên chuyển phiếu giao hàng và hoá đơn sang tài liệu tự tạo bằng code; ảnh damage dùng ảnh hộp còn nguyên theo thống nhất với Ánh.
   - Ảnh POD có ý kiến nên gán ABSTAIN; đối chiếu README (pod REJECT khi không có bằng chứng giao, ABSTAIN chỉ dùng cho split abstention) nên giữ REJECT.
   - Có dùng AI hỗ trợ viết prompt, tạo ảnh tài liệu và soạn khung báo cáo; đã đọc lại và tự giải thích được từng phần.
+
+## TranThanhTung-2A202603418
+
+- Vai trò: Core Pipeline Lead.
+- Phần đã làm (file / commit):
+  - Hoàn thiện `enforce_consistency` trong `src/lab25/pipeline.py`: chuẩn hoá `decision`/`abstain_reason`, xử lý cờ `abstain`, xoá box khi abstain, ép đầu ra sai decision hoặc thiếu/lỗi box (kể cả sau khi làm tròn `round` sang `int`) về `ABSTAIN` + `MISSING_EVIDENCE` + `box_norm1000=None` kèm ghi `consistency_fix`.
+  - Hoàn thiện `norm1000_to_pixels` và `draw_overlay` trong `src/lab25/overlay.py`: quy đổi toạ độ chuẩn `0–1000` sang pixel ảnh thật (tự xoay theo EXIF, clamp biên), vẽ khung Gold xanh lá và Predicted đỏ với độ dày nét tỉ lệ ảnh (`≥ 3 px`), nhãn `GOLD`/`PRED` và `caption` nền đen ở góc trên trái.
+  - Bổ sung 14 unit test offline trong `tests/test_core_pipeline_overlay.py` kiểm tra các ca biên của `pipeline.py` và `overlay.py`; toàn bộ test liên quan (`test_core_pipeline_overlay.py`, `test_release_guards.py` và phần tương ứng trong `test_public.py`) đều pass.
+  - Tự chụp, xử lý PII/EXIF (`prepare_images.py`) và gửi 3 ảnh `abstention` đủ 3 lý do (`abs_blur_damage.jpg` — `BLURRY`, `abs_occluded_invoice.jpg` — `OCCLUDED`, `abs_missing_pod.jpg` — `MISSING_EVIDENCE`) kèm lệnh gán nhãn cho Ánh tổng hợp vào `gold.jsonl`.
+  - Sau khi Duy đẩy kết quả `main` và `stress`, đã chạy `run_lab.py check` (OK), `run_lab.py overlays` sinh đủ 15 ảnh vào `submission/overlays/`, `run_lab.py report` và `pytest tests/test_public.py` (23/23 pass); kiểm tra trực quan overlay và biên soạn đầy đủ Mục 4 (Region IoU & Decision Accuracy: mIoU `0.214`, Decision `3/3`, Strict joint `0/3`) và Mục 7 (Handwriting case `pod_01`, `trace_id = b0dd2f73b7fd4c22`, `overlays/pod_01.png`) trong `submission/report.md`.
+  - Commit đã đẩy trên nhánh `tung-core`: `17749a7`, `82abd91`, `3ca4d33`.
+- Điều đã hiểu được:
+  - `enforce_consistency` là chốt chặn bắt buộc của pipeline Evidence-First: không cho phép model trả `APPROVE`/`REJECT` mà thiếu hoặc sai vùng bằng chứng (diện tích phải nằm trong `(0.002, 0.90)` và đúng thứ tự `0 <= xmin < xmax <= 1000`), kể cả sai số biên phát sinh sau bước làm tròn toạ độ sang số nguyên.
+  - Overlay trực quan giúp phát hiện ngay lỗi nguy hiểm nhất là "đúng quyết định nhưng khoanh sai vùng bằng chứng" (IoU < 0.5) mà nhìn mỗi Decision Accuracy sẽ bỏ sót — thực tế cả 3 ảnh `main` đều đạt Decision `3/3` nhưng Strict joint `0/3` do model khoanh vùng rộng/hẹp khác quy ước chặt của gold box (`pod_01` khoanh cả ô `CHỮ KÝ NGƯỜI NHẬN` thay vì chỉ nét chữ ký, kéo IoU xuống `0.079`).
+  - Với tập `abstention`, ảnh `MISSING_EVIDENCE` cần không chứa bất kỳ bằng chứng nào thuộc miền claim (ví dụ ghép hộp đồ chơi với claim POD) để phân biệt rõ giữa `ABSTAIN` và `REJECT`.
+- Khó khăn và cách xử lý:
+  - Ảnh hoá đơn `abs_occluded_invoice.jpg` bản chụp đầu lộ địa chỉ/SĐT cửa hàng, mã QR và một phần dòng tiền bằng chữ nên có nguy cơ lộ PII trên repo public và giúp model đoán số. Đã chụp thay bản mới cận cảnh hơn, cắt sạch mép dòng SĐT ở viền trên, giữ ngón tay che kín hoàn toàn dòng tổng tiền và chạy lại `prepare_images.py` (commit `82abd91`).
+  - Có sử dụng trợ lý AI (Antigravity / Gemini) hỗ trợ triển khai `pipeline.py`, `overlay.py`, viết test offline và xử lý che PII ảnh; đã tự kiểm tra kết quả test, xem lại ảnh sau xử lý và nắm rõ logic từng hàm.
