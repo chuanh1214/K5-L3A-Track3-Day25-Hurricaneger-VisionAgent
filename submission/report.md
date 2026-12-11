@@ -76,13 +76,30 @@ Main và stress không gửi max_pixels, nên các prediction đó chạy ở m�
 
 ## 4. Region IoU & Decision Accuracy
 
-TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
-báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
-Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
+Kết quả đo từ `submission/predictions_main.jsonl` so với `submission/gold.jsonl` trên cả 3 ảnh `main` (chạy qua `converter.py` chuẩn `norm1000/xyxy`, không gửi `max_pixels` nên server dùng mặc định `401408`; mọi dự đoán đều vượt qua `enforce_consistency` với `consistency_fix = null`):
+
+| `image_id` | `category` | `handwriting` | Gold box `[x1,y1,x2,y2]` | Pred box `[x1,y1,x2,y2]` | IoU | IoU@0.5 | `decision` | `gold` | Decision ✓ | Strict joint | `trace_id` |
+|---|---|---|---|---|---:|:---:|---|---:|:---:|:---:|---|
+| `dmg_01` | damage | | `[52, 101, 642, 506]` | `[65, 197, 969, 897]` | 0.257 | ✗ | APPROVE | APPROVE | ✓ | ✗ | `e8a596a992494bbb` |
+| `inv_01` | invoice | | `[60, 535, 948, 660]` | `[104, 570, 700, 627]` | 0.306 | ✗ | APPROVE | APPROVE | ✓ | ✗ | `20c44a230eed40dc` |
+| `pod_01` | pod | yes | `[351, 471, 467, 516]` | `[212, 427, 672, 570]` | 0.079 | ✗ | APPROVE | APPROVE | ✓ | ✗ | `b0dd2f73b7fd4c22` |
+
+- **mIoU:** `0.214`
+- **IoU@0.5:** `0/3 = 0.00` (95% Wilson CI `[0.00, 0.56]`)
+- **Decision accuracy:** `3/3 = 1.00` (95% Wilson CI `[0.44, 1.00]`)
+- **Strict joint pass** (decision đúng VÀ IoU ≥ 0.5): `0/3 = 0.00` (95% Wilson CI `[0.00, 0.56]`)
+
+Bảng 2×2 đếm số ảnh trên tập `main` (`N = 3`):
+
 | | Box đúng (IoU ≥ 0.5) | Box sai (IoU < 0.5) |
 |---|---|---|
-| Decision đúng | strict pass | **đúng quyết định, sai bằng chứng** |
-| Decision sai | đúng chỗ, sai kết luận | sai cả hai |
+| **Decision đúng** | **0** (strict pass) | **3** (`dmg_01`, `inv_01`, `pod_01` — **đúng quyết định, sai bằng chứng**) |
+| **Decision sai** | **0** (đúng chỗ, sai kết luận) | **0** (sai cả hai) |
+
+**Phân tích per-image (đối chiếu bằng ảnh trong `submission/overlays/`):** Cả 3 ảnh đều đúng quyết định (`Decision accuracy = 3/3`), nhưng cả 3 đều rơi vào ô *"đúng quyết định, sai bằng chứng"* khi đo chặt bằng IoU ≥ 0.5 (`Strict joint = 0/3`). Quan sát trực quan overlay cho thấy model **không khoanh nhầm đối tượng**, mà lệch ở độ rộng của box so với quy ước gán gold:
+- `dmg_01` (`IoU = 0.257`): gold khoanh góc rách/móp phía trên trái (`[52, 101, 642, 506]`), còn model khoanh bao phủ toàn bộ thùng carton (`[65, 197, 969, 897]`, diện tích ~`0.633` ảnh).
+- `inv_01` (`IoU = 0.306`): model đọc chính xác `'250.000 VND'` và khoanh gọn sát dòng chữ `TỔNG CỘNG / TOTAL: 250.000 VND` (`[104, 570, 700, 627]`), nằm lọt bên trong khung gold (`[60, 535, 948, 660]`); IoU giảm do gold khoanh cả phần lề trắng của ô bảng bao ngoài.
+- `pod_01` (`IoU = 0.079`): gold chỉ khoanh nét chữ ký nhỏ (`[351, 471, 467, 516]`), còn model khoanh toàn bộ khung chữ nhật chứa nhãn `CHỮ KÝ NGƯỜI NHẬN` và họ tên. Với `N = 3`, Wilson CI rất rộng (`[0.44, 1.00]` cho decision và `[0.00, 0.56]` cho IoU@0.5), nên số đo chỉ mang tính minh hoạ.
 
 ## 5. Correct Abstention
 
@@ -124,13 +141,19 @@ TODO: phân tích ca không từ chối (nếu có) dựa trên `raw_response`/`
 
 ## 7. Handwriting Case
 
-TODO: chọn 1 ca liên quan chữ viết tay và GHI RÕ image_id cùng trace_id của nó (vd `inv_01`; ảnh này phải có
-has_handwriting=true trong gold.jsonl). Đính kèm overlay `overlays/<image_id>.png` (vd `![](overlays/inv_01.png)`);
-TA sẽ đối chiếu với overlay do script chấm tự vẽ. Mô tả bằng lời: gold box ở đâu, pred box ở đâu, model đọc ra gì.
-Phân tích nguyên nhân gốc: lỗi độ phân giải / lỗi ngôn ngữ (đọc sai) / lỗi grounding (khoanh lệch), có bằng chứng
-(raw_response, thử lại với max_pixels cao hơn, crop...). Nếu các ca đã kiểm tra đều thành công, báo cáo trung thực
-kết quả và giới hạn mẫu thử; không tạo hoặc bịa lỗi. Phân tích ca thành công có bằng chứng vẫn đáp ứng mục này.
-Main không có cờ `max_pixels`; dùng bảng sweep và `raw_response`, không sửa CLI để chạy lại.
+- **Ca được chọn:** `image_id = pod_01` (`split = main`, `category = pod`, `has_handwriting = true` trong `gold.jsonl`)
+- **Mã truy vết:** `trace_id = b0dd2f73b7fd4c22` (trong `submission/raw_traces.jsonl`, `processed_image_wh = [544, 704]`, `visual_tokens = 374`, `latency_ms = 8319.05`, ngân sách mặc định `max_pixels = 401408`)
+
+![](overlays/pod_01.png)
+
+- **Bằng chứng trực quan & phản hồi gốc (`raw_response`):**
+  - *Gold box* (khung xanh lá): `[351, 471, 467, 516]` — khoanh chặt riêng nét chữ ký tay `"An"` ở giữa ô ký nhận (chiếm ~`0.52%` diện tích ảnh).
+  - *Predicted box* (khung đỏ): `[212, 427, 672, 570]` — bao trùm toàn bộ khung chữ nhật chứa tiêu đề viết tay tiếng Việt `CHỮ KÝ NGƯỜI NHẬN`, chữ ký `"An"` và dòng họ tên viết tay `"Nguyễn Văn An"` bên dưới (chiếm ~`6.58%` diện tích ảnh, `IoU = 0.079`).
+  - *Nguyên văn `raw_response` của model:* `{"bbox_2d": [212, 427, 672, 570], "rationale": "The document shows a signature section labeled 'CHỮ KÝ NGƯỜI NHẬN' with a handwritten signature, indicating delivery confirmation.", "decision": "APPROVE", "abstain": false, "abstain_reason": null}` (khớp `gold_decision = APPROVE`, `consistency_fix = null`).
+- **Phân tích nguyên nhân gốc:**
+  1. *Không phải lỗi độ phân giải hay lỗi ngôn ngữ/OCR:* Dù phiếu POD viết hoàn toàn bằng chữ viết tay tiếng Việt có dấu trên nền giấy hơi xám, ở ngân sách mặc định `401408` (`processed_image_wh = [544, 704]`, `374` visual tokens — tương đương mức điểm ngọt cao trong bảng `sweep` đạt `IoU = 0.769` ở `401408`), model vẫn đọc chính xác cụm chữ viết tay tiếng Việt `'CHỮ KÝ NGƯỜI NHẬN'`, nhận ra chữ ký `"An"` và kết luận đúng `APPROVE`.
+  2. *Nguyên nhân trực tiếp khiến `IoU = 0.079` (< 0.5) là độ lệch mức độ khoanh vùng (grounding granularity mismatch):* `gold_box_norm1000` được gán siêu chặt quanh riêng chữ ký `"An"`, trong khi `prompt` hướng dẫn model tìm *"the recipient signature on the delivery slip"* nên Qwen3-VL-4B chọn luôn cả khung ô ký tên gồm nhãn và tên người nhận. Vì toàn bộ khung xanh nằm gọn trong khung đỏ nhưng diện tích khung đỏ lớn gấp ~12.6 lần khung xanh, giá trị IoU bị kéo xuống `0.079` dù về mặt nghiệp vụ vùng đỏ vẫn chứa đúng bằng chứng cần chứng minh.
+  3. *Giới hạn mẫu thử:* Kết quả phân tích trên `N = 1` ảnh chữ viết tay duy nhất ở `main` (`pod_01`, nét chữ khá rõ) nên chưa đủ kết luận tổng quát cho chữ viết tay mờ, gạch xoá hoặc hoá đơn ghi tay số tiền phức tạp (cần thử nghiệm thêm công cụ zoom-in/crop vùng chữ nhỏ nếu triển khai thực tế).
 
 ## 8. Kết luận & hạn chế
 
