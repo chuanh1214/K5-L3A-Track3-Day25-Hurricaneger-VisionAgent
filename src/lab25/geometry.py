@@ -12,8 +12,24 @@ def iou(box_a, box_b) -> float:
     - Trả 0.0 nếu một trong hai box là None / rỗng / suy biến (diện tích 0).
     - Kết quả nằm trong [0, 1].
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: iou")
+    def coordinates(box):
+        if not isinstance(box, (list, tuple)) or len(box) != 4:
+            return None
+        if any(isinstance(v, bool) or not isinstance(v, (int, float))
+               or not math.isfinite(v) for v in box):
+            return None
+        return box
+
+    a, b = coordinates(box_a), coordinates(box_b)
+    if a is None or b is None:
+        return 0.0
+    area_a = max(0.0, a[2] - a[0]) * max(0.0, a[3] - a[1])
+    area_b = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+    if area_a == 0 or area_b == 0:
+        return 0.0
+    intersection = (max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+                    * max(0.0, min(a[3], b[3]) - max(a[1], b[1])))
+    return intersection / (area_a + area_b - intersection)
 
 
 def box_area_ratio(box) -> float:
@@ -30,8 +46,18 @@ def box_errors(box) -> list[str]:
       * 0 <= xmin < xmax <= 1000 và 0 <= ymin < ymax <= 1000
       * BOX_AREA_MIN < area_ratio < BOX_AREA_MAX
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: box_errors")
+    if not isinstance(box, (list, tuple)) or len(box) != 4:
+        return ["box must contain four numbers"]
+    if any(isinstance(v, bool) or not isinstance(v, (int, float))
+           or not math.isfinite(v) for v in box):
+        return ["box coordinates must be finite numbers, not bool"]
+    errors = []
+    x1, y1, x2, y2 = box
+    if not (0 <= x1 < x2 <= 1000 and 0 <= y1 < y2 <= 1000):
+        errors.append("box coordinates must be ordered and within 0–1000")
+    if not BOX_AREA_MIN < box_area_ratio(box) < BOX_AREA_MAX:
+        errors.append("box area ratio must be strictly between the area limits")
+    return errors
 
 
 def prediction_errors(pred: dict) -> list[str]:
@@ -43,11 +69,48 @@ def prediction_errors(pred: dict) -> list[str]:
                                    box_norm1000 hợp lệ theo box_errors().
     Cũng yêu cầu: image_id (str), category (str), latency_ms > 0, model_name (str).
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: prediction_errors")
+    if not isinstance(pred, dict):
+        return ["prediction must be a dict"]
+    errors = []
+    for key in ("image_id", "category", "model_name"):
+        if not isinstance(pred.get(key), str):
+            errors.append(f"{key} must be a string")
+    latency = pred.get("latency_ms")
+    if (isinstance(latency, bool) or not isinstance(latency, (int, float))
+            or not math.isfinite(latency) or latency <= 0):
+        errors.append("latency_ms must be a finite positive number")
+    abstain = pred.get("abstain")
+    decision, reason = pred.get("decision"), pred.get("abstain_reason")
+    box = pred.get("box_norm1000")
+    if abstain is True:
+        if decision != "ABSTAIN":
+            errors.append("abstaining prediction must have decision ABSTAIN")
+        if reason not in ABSTAIN_REASONS:
+            errors.append("abstain_reason must be a supported reason")
+        if box is not None and box != []:
+            errors.append("abstaining prediction must have no box")
+    elif abstain is False:
+        if decision not in DECISIONS[:2]:
+            errors.append("non-abstaining decision must be APPROVE or REJECT")
+        if reason is not None:
+            errors.append("non-abstaining prediction must have no abstain_reason")
+        errors.extend(box_errors(box))
+    else:
+        errors.append("abstain must be a boolean")
+    return errors
 
 
 def wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """Khoảng tin cậy Wilson score cho tỉ lệ k/n. n == 0 -> (0.0, 1.0)."""
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: wilson_ci")
+    if (isinstance(k, bool) or isinstance(n, bool) or not isinstance(k, int)
+            or not isinstance(n, int) or not 0 <= k <= n):
+        raise ValueError("k and n must be integers with 0 <= k <= n")
+    if isinstance(z, bool) or not isinstance(z, (int, float)) or not math.isfinite(z) or z <= 0:
+        raise ValueError("z must be finite and positive")
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    denominator = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denominator
+    margin = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
+    return (max(0.0, center - margin), min(1.0, center + margin))

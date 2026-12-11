@@ -17,5 +17,8 @@ def to_standard_box(raw_box, img_w, img_h):
       (absolute_pixels: chia cho img_w / img_h rồi × 1000).
     - Sắp xếp lại để xmin <= xmax, ymin <= ymax; clip vào [0, 1000].
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: to_standard_box")
+    from lab25.probe import convert_with
+
+    if INFERRED_SCALE is None or INFERRED_ORDER is None:
+        raise ValueError("Chưa chốt quy ước: điền INFERRED_SCALE và INFERRED_ORDER theo probe thật.")
+    return convert_with(raw_box, img_w, img_h, INFERRED_SCALE, INFERRED_ORDER)
