@@ -42,7 +42,7 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Wilson CI thể hiện độ bất định của tỉ lệ k/n; với ba mẫu, khoảng tin cậy rộng nên kết quả chỉ mang tính minh họa.
 - Khó khăn và cách xử lý:
   - Khi gán nhãn nhiều ảnh trong một lượt, category và claim của damage bị áp cho cả invoice và POD. Đã sửa metadata theo từng ảnh, bổ sung `has_handwriting=true` cho POD và kiểm tra lại box, SHA.
-  - Đã tổng hợp gold đủ 13 ảnh của năm split, chuẩn hóa tên file/thư mục, kiểm tra SHA và box. Hoàn thiện mô tả dataset và phương pháp probe. Còn chờ probe thật để chốt converter, kết quả mục 2; nguồn ảnh và độ rõ chữ ký probe cần Duy xác nhận.
+  - Đã tổng hợp gold đủ 13 ảnh của năm split, chuẩn hóa tên file/thư mục, kiểm tra SHA và box. Hoàn thiện mô tả dataset và phương pháp probe. Đã gán lại gold cho 3 ảnh probe/sweep mới của Duy (nguồn ảnh đã xác nhận). Còn chờ probe thật để chốt converter và kết quả mục 2.
 
 ## NguyenThiThuHa-2A202603719
 
