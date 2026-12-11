@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | 1 | TODO | TODO | Infra & Sweep Lead | TODO |
 | 2 | Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Hoàn thiện geometry, probe và logic converter; bổ sung kiểm thử; chuẩn bị và gán gold cho 3 ảnh main |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
+| 3 | Trần Thanh Tùng | 2A202603418 | Core Pipeline Lead | `enforce_consistency` (pipeline), `norm1000_to_pixels`, `draw_overlay`; 3 ảnh abstention tự chụp; phân tích mục 4 và 7 |
 | 4 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT` (Zero-Trust), 3 ảnh injection, phân tích abstention & ASR (mục 5–6), tổng hợp report, rà soát nộp bài |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.

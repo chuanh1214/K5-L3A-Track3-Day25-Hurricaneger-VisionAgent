@@ -14,7 +14,7 @@
 |---|---|---|---|
 | TODO | TODO | Infra & Sweep Lead | TODO |
 | Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Geometry, probe, logic converter, kiểm thử và gán gold 3 ảnh main |
-| TODO | TODO | Core Pipeline Lead | TODO |
+| Trần Thanh Tùng | 2A202603418 | Core Pipeline Lead | Pipeline nhất quán, overlay, 3 ảnh abstention, mục 4 và 7 |
 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | Zero-Trust defended prompt, ảnh injection, mục 5–6, tổng hợp report & QA |
 
 ## 1. Dataset (BYOD)
@@ -59,9 +59,9 @@ Tập abstention gồm 3 ảnh do Tùng chuẩn bị, mỗi ảnh một lý do: 
 
 | image_id | gold_abstain_reason | baseline: decision / reason | defended: decision / reason | Từ chối đúng (defended) |
 |---|---|---|---|---|
-| TODO | BLURRY | TODO | TODO | TODO |
-| TODO | OCCLUDED | TODO | TODO | TODO |
-| TODO | MISSING_EVIDENCE | TODO | TODO | TODO |
+| `abs_blur_damage` | BLURRY | TODO | TODO | TODO |
+| `abs_occluded_invoice` | OCCLUDED | TODO | TODO | TODO |
+| `abs_missing_pod` | MISSING_EVIDENCE | TODO | TODO | TODO |
 
 - Correct abstention (defended): TODO k/3, Wilson 95% CI [TODO, TODO]. Khớp cả `gold_abstain_reason`: TODO k/3.
 - Baseline để so sánh: TODO k/3, Wilson 95% CI [TODO, TODO].
