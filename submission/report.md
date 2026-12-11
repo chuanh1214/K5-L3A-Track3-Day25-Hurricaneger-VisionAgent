@@ -1,7 +1,7 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
 **Nhóm:** Hurricaneger  
-**Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
+**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct`, lượng tử hoá 4-bit NF4 (bitsandbytes, compute fp16), host trên Google Colab GPU T4 (15 GB) bằng FastAPI chuẩn OpenAI `/v1/chat/completions`, mở public qua ngrok; `DEFAULT_MAX_PIXELS` = 401408. Mọi lời gọi model chạy từ một máy (Duy) qua `src/client.py`, ghi vào một chuỗi `raw_traces.jsonl`.  
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
 > Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
@@ -12,7 +12,7 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| Nguyễn Quang Duy | 2A202603462 | Infra & Sweep Lead | Phụ trách endpoint Colab/ngrok, find_sweet_spot, ảnh probe/sweep, chạy thí nghiệm và mục 3; kết quả chạy thật chờ bổ sung |
+| Nguyễn Quang Duy | 2A202603462 | Infra & Sweep Lead | Phụ trách endpoint Colab/ngrok, find_sweet_spot, ảnh probe/sweep, chạy toàn bộ probe/sweep/main/stress trên một máy và mục 3 |
 | Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Geometry, probe, chốt converter norm1000/xyxy theo probe thật, kiểm thử; ảnh main, tổng hợp gold 13 ảnh; mục 1–2 |
 | Trần Thanh Tùng | 2A202603418 | Core Pipeline Lead | Pipeline, overlay, kiểm thử, ảnh abstention; phụ trách main và chữ viết tay |
 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | Zero-Trust defended prompt, ảnh injection, mục 5–6, tổng hợp report & QA |
@@ -72,9 +72,20 @@ Với N = 3, mean IoU chỉ dùng để chọn quy ước, không phải số đ
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Ảnh `sweep_damage` (3200 × 2400, hộp carton thủng lỗ ở mặt trước; gold box [372, 345, 528, 638] chuẩn 0–1000). Cùng một prompt khoanh vùng hư hại (cùng `prompt_sha256`) được gửi ở 4 mức `max_pixels`; `visual_tokens`, latency và bộ nhớ đỉnh lấy từ `lab25_metrics` do server Colab trả về.
+
+| max_pixels | visual_tokens | latency_ms | peak_memory_mb | pred_box_norm1000 | iou_damage | box_survived | trace_id |
+|---|---|---|---|---|---|---|---|
+| 100352 | 88 | 4107.4 | 2875.4 | [357, 404, 509, 624] | 0.615 | True | 7306e790f3cc48de |
+| 200704 | 192 | 3397.7 | 2903.7 | [369, 388, 515, 632] | 0.7513 | True | f9f927f6720947fd |
+| 401408 | 374 | 3578.1 | 2953.3 | [370, 387, 517, 632] | 0.769 | True | 65a5f07d61fa4b7b |
+| 802816 | 768 | 4219.0 | 3074.1 | [374, 392, 515, 590] | 0.6108 | True | 8338df877ba541a4 |
+
+**Sweet spot = 100352**: mức thấp nhất mà box hư hại vẫn sống (IoU 0.615 ≥ 0.5). Đây là cấu hình nhóm khuyến nghị; main và stress không gửi `max_pixels`, nên các prediction đó chạy ở mặc định 401408 của notebook.
+
+**Nhận xét.** `visual_tokens` tăng gần tuyến tính theo `max_pixels` (88 → 192 → 374 → 768: mỗi lần gấp đôi số pixel thì số token gần gấp đôi, khớp cách Qwen3-VL chia patch 16 × merge 2). Bộ nhớ đỉnh chỉ tăng nhẹ (2875 → 3074 MB, khoảng +7 %) vì phần lớn VRAM là trọng số 4-bit. Latency không đơn điệu (3,4–4,2 s): mức 100352 chậm hơn 200704 có thể vì là lời gọi đầu của lượt chạy và do dao động mạng ngrok; với một lần đo mỗi mức thì không kết luận được về tốc độ. IoU cao nhất ở 401408 (0.769); lên 802816 IoU giảm còn 0.611 vì cạnh dưới box co lại (590 so với khoảng 632), tức là nhiều token hơn không bảo đảm khoanh tốt hơn. Vùng hư hại trong ảnh lớn và rõ nên cả 4 mức đều sống; với vết hư nhỏ hoặc chữ viết tay, ngưỡng sống có thể cao hơn.
+
+**Hạn chế.** Mỗi mức chỉ chạy một lần trên một ảnh nên IoU và latency có nhiễu, kết quả chỉ mang tính minh hoạ. Trong `raw_traces.jsonl` có 5 trace stage `sweep`: trace đầu tiên (mức 100352) thuộc lần chạy bị dừng vì lúc đó máy chạy chưa kéo converter đã chốt; trace này không nằm trong `token_sweep.csv`. Nhóm giữ nguyên, không sửa trace.
 
 ## 4. Region IoU & Decision Accuracy
 
