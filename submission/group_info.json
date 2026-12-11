@@ -2,7 +2,7 @@
   "group_name": "Hurricaneger",
   "members": [
     {"name": "TODO", "student_id": "TODO", "role": "Infra & Sweep Lead"},
-    {"name": "Chu Thị Ánh", "student_id": "2A202603360", "role": "Data & Probe Lead"},
+    {"name": "Chử Thị Ánh", "student_id": "2A202603360", "role": "Data & Probe Lead"},
     {"name": "TODO", "student_id": "TODO", "role": "Core Pipeline Lead"},
     {"name": "Nguyễn Thị Thu Hà", "student_id": "2A202603719", "role": "Stress Test & QA Lead"}
   ]
