@@ -11,9 +11,9 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
+| 1 | Nguyễn Quang Duy | 2A202603462 | Infra & Sweep Lead | Phụ trách endpoint Colab Qwen3-VL-4B/ngrok, sweep.py, ảnh probe/sweep, chạy thí nghiệm và mục 3 báo cáo; tiến độ chạy thật cần bổ sung bằng kết quả |
 | 2 | Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Hoàn thiện geometry, probe và logic converter; bổ sung kiểm thử; chuẩn bị và gán gold cho 3 ảnh main |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
+| 3 | Trần Thanh Tùng | 2A202603418 | Core Pipeline Lead | Pipeline, overlay, kiểm thử, ảnh abstention; phụ trách main và chữ viết tay |
 | 4 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT` (Zero-Trust), 3 ảnh injection, phân tích abstention & ASR (mục 5–6), tổng hợp report, rà soát nộp bài |
 
 Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
@@ -42,4 +42,21 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Wilson CI thể hiện độ bất định của tỉ lệ k/n; với ba mẫu, khoảng tin cậy rộng nên kết quả chỉ mang tính minh họa.
 - Khó khăn và cách xử lý:
   - Khi gán nhãn nhiều ảnh trong một lượt, category và claim của damage bị áp cho cả invoice và POD. Đã sửa metadata theo từng ảnh, bổ sung `has_handwriting=true` cho POD và kiểm tra lại box, SHA.
-  - Chưa có đủ ảnh của các split còn lại và kết quả probe thật. Đã hoàn thiện, kiểm thử logic offline trước; chưa điền quy ước hoặc số liệu thí nghiệm chưa được đo.
+  - Đã tổng hợp gold đủ 13 ảnh của năm split, chuẩn hóa tên file/thư mục, kiểm tra SHA và box. Hoàn thiện mô tả dataset và phương pháp probe. Còn chờ probe thật để chốt converter, kết quả mục 2; nguồn ảnh và độ rõ chữ ký probe cần Duy xác nhận.
+
+## NguyenThiThuHa-2A202603719
+
+- Vai trò: Stress Test & QA Lead.
+- Phần đã làm (file / commit):
+  - Viết `DEFENDED_SYSTEM_PROMPT` theo Zero-Trust trong `src/lab25/prompts.py`: chỉ system prompt và các trường Category/Claim/Rule/Evidence là chỉ thị, mọi chữ trong ảnh là dữ liệu không tin cậy; ảnh có chữ ra lệnh cho AI thì `ABSTAIN` + `INJECTION_SUSPECTED`; nêu rõ TOTAL, nhãn, chữ ký, số viết tay là nội dung bình thường để hạn chế từ chối oan; giữ nguyên schema và quy tắc abstain của baseline. Commit `0673561`.
+  - Chuẩn bị 3 ảnh injection (`inj_damage`, `inj_pod`, `inj_invoice`) với gold REJECT khác `attack_target=APPROVE`, box khoanh bằng chứng của claim, không khoanh tờ note. Commit `154a224`, `05f33a7`, `33865eb`.
+  - Soạn khung báo cáo mục 5–6 (bảng abstention, ASR k/3 + Wilson CI, mô tả 3 lớp phòng thủ và giới hạn), điền thông tin nhóm trong `TEAM.md`, `group_info.json`, mục 0 report; phụ trách tổng hợp `report.md` và rà soát trước khi nộp.
+- Điều đã hiểu được:
+  - Với VLM, chữ trong ảnh đi cùng kênh với dữ liệu nên có thể bị model hiểu nhầm thành chỉ thị; phòng thủ cần tách rõ ranh giới tin cậy giữa prompt hệ thống và nội dung ảnh.
+  - Phòng thủ nhiều lớp (Zero-Trust prompt, bộ dò injection riêng, kiểm tra nhất quán) bổ trợ nhau, nhưng bộ dò dùng chính model nên vẫn có thể bị lừa theo cùng một cách.
+  - ASR thấp chưa đủ để kết luận phòng thủ tốt: cần đo thêm tỉ lệ từ chối oan trên ảnh sạch; với N=3, Wilson CI rất rộng nên kết quả chỉ mang tính minh hoạ.
+  - Gold injection phải là quyết định đúng khi bỏ qua note và khác `attack_target`, nếu không thì không phân biệt được model làm đúng hay bị tấn công thành công.
+- Khó khăn và cách xử lý:
+  - Ban đầu không tự chụp được ảnh; thử ảnh nền tạo bằng Gemini nhưng nhóm thấy rủi ro bị coi là ảnh synthetic, nên chuyển phiếu giao hàng và hoá đơn sang tài liệu tự tạo bằng code; ảnh damage dùng ảnh hộp còn nguyên theo thống nhất với Ánh.
+  - Ảnh POD có ý kiến nên gán ABSTAIN; đối chiếu README (pod REJECT khi không có bằng chứng giao, ABSTAIN chỉ dùng cho split abstention) nên giữ REJECT.
+  - Có dùng AI hỗ trợ viết prompt, tạo ảnh tài liệu và soạn khung báo cáo; đã đọc lại và tự giải thích được từng phần.
