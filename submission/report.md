@@ -13,7 +13,7 @@
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
 | Nguyễn Quang Duy | 2A202603462 | Infra & Sweep Lead | Phụ trách endpoint Colab/ngrok, find_sweet_spot, ảnh probe/sweep, chạy thí nghiệm và mục 3; kết quả chạy thật chờ bổ sung |
-| Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Geometry, probe, logic converter, kiểm thử và gán gold 3 ảnh main |
+| Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Geometry, probe, chốt converter norm1000/xyxy theo probe thật, kiểm thử; ảnh main, tổng hợp gold 13 ảnh; mục 1–2 |
 | Trần Thanh Tùng | 2A202603418 | Core Pipeline Lead | Pipeline, overlay, kiểm thử, ảnh abstention; phụ trách main và chữ viết tay |
 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | Zero-Trust defended prompt, ảnh injection, mục 5–6, tổng hợp report & QA |
 
@@ -47,6 +47,8 @@ Phiếu mẫu dùng thông tin giả; Tùng xác nhận ảnh abstention tự ch
 
 Duy chạy probe trên endpoint Qwen3-VL-4B thật (Colab T4), mỗi ảnh một lời gọi, không gửi max_pixels. Server resize ảnh trước khi đưa vào model, nên `processed_image_wh` khác kích thước gốc (vd probe_damage 1600 × 1200 → 704 × 544); giả thuyết absolute_pixels được tính theo kích thước sau resize này.
 
+Probe được chạy ba lần, cả 9 lời gọi đều có trong `raw_traces.jsonl` (stage `probe`): lần 1 để suy ra quy ước khi converter chưa chốt; lần 2 bị chạy trên bản code cũ nên converter vẫn rỗng, không dùng; lần 3 sau khi chốt converter là kết quả trong `convention_probe.json` và các bảng dưới. Raw box của cả ba lần giống hệt nhau, nên quy ước chọn được không phụ thuộc vào một lần gọi may rủi.
+
 | Thang đo | Thứ tự | Mean IoU (3 ảnh) |
 |---|---|---:|
 | **norm1000** | **xyxy** | **0.515** |
@@ -58,9 +60,9 @@ Duy chạy probe trên endpoint Qwen3-VL-4B thật (Colab T4), mỗi ảnh một
 
 | Ảnh | trace_id | Raw box | Box sau converter | Gold | IoU |
 |---|---|---|---|---|---:|
-| probe_damage | `00e104d84c9349e1` | [472, 463, 632, 689] | [472, 463, 632, 689] | [472, 408, 650, 743] | 0.606 |
-| probe_invoice | `463797077f394ca7` | [432, 720, 909, 773] | [432, 720, 909, 773] | [436, 730, 914, 792] | 0.588 |
-| probe_pod | `d4591bde7685462e` | [107, 422, 607, 477] | [107, 422, 607, 477] | [58, 369, 735, 485] | 0.350 |
+| probe_damage | `93ef680f59fa45a5` | [472, 463, 632, 689] | [472, 463, 632, 689] | [472, 408, 650, 743] | 0.606 |
+| probe_invoice | `3c7f37ae9f434384` | [432, 720, 909, 773] | [432, 720, 909, 773] | [436, 730, 914, 792] | 0.588 |
+| probe_pod | `ba854c6d10794fd0` | [107, 422, 607, 477] | [107, 422, 607, 477] | [58, 369, 735, 485] | 0.350 |
 
 **Kết luận:** Qwen3-VL-4B trả box theo thang 0–1000 chuẩn hóa, thứ tự [x1, y1, x2, y2]. Converter chốt `INFERRED_SCALE = "norm1000"`, `INFERRED_ORDER = "xyxy"`, nên box thô chỉ cần sắp lại góc và clip về [0, 1000]. Kết quả này khớp mô tả trong READING.md, nhưng được chốt theo số đo trên endpoint chứ không theo tài liệu.
 

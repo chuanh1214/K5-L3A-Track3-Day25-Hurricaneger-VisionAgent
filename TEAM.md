@@ -34,15 +34,18 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Hoàn thiện `convert_with`, `infer_convention` trong `src/lab25/probe.py` và logic chuyển đổi trong `submission/converter.py`; chốt `INFERRED_SCALE="norm1000"`, `INFERRED_ORDER="xyxy"` theo probe thật (mean IoU 0.515, gấp gần 3 lần giả thuyết thứ hai) và viết mục 2 report.
   - Bổ sung `tests/test_data_probe.py` để kiểm tra trường hợp biên, dữ liệu không hợp lệ và cả sáu quy ước tọa độ. Tổng cộng 39 test liên quan đã pass.
   - Chuẩn bị ba ảnh main (`dmg_01`, `pod_01`, `inv_01`), khoanh vùng bằng chứng và lưu nhãn trong `submission/gold.jsonl`; kiểm tra tính hợp lệ của box và SHA-256 ảnh. POD được đánh dấu có chữ viết tay.
-  - Commit code: `4567944`. Commit ảnh main và gold: `85cdf5b`.
+  - Tổng hợp gold đủ 13 ảnh của năm split, chuẩn hóa tên file/thư mục, kiểm tra SHA và box; gán lại gold cho 3 ảnh probe/sweep mới của Duy. Viết mục 1 (Dataset) và mục 2 (Convention Probe) của report.
+  - Commit code: `4567944`. Commit ảnh main và gold: `85cdf5b`. Gold 13 ảnh và mục Dataset: `be3fa91`, `01ddc19`. Converter và mục 2: `fe477a1`, `05bcd29`.
 - Điều đã hiểu được:
   - IoU đo độ khớp của hai vùng bằng chứng; quyết định đúng vẫn có thể đi kèm box sai, nên cần đánh giá riêng decision và grounding.
   - Box hợp lệ phải có tọa độ đúng thứ tự trong thang 0–1000 và diện tích nằm trong ngưỡng quy định.
   - Convention probe so sánh ba thang đo và hai thứ tự trục bằng mean IoU. Phải dựa trên kết quả endpoint thật để chốt converter, thay vì đoán theo tài liệu model.
   - Wilson CI thể hiện độ bất định của tỉ lệ k/n; với ba mẫu, khoảng tin cậy rộng nên kết quả chỉ mang tính minh họa.
+  - Ảnh probe cần box dài hoặc lệch tâm mới phân biệt được thứ tự trục: yxyx vẫn đạt IoU 0.42 trên probe_damage (box gần vuông, gần tâm), nhưng chỉ 0.06 trên invoice và POD.
 - Khó khăn và cách xử lý:
   - Khi gán nhãn nhiều ảnh trong một lượt, category và claim của damage bị áp cho cả invoice và POD. Đã sửa metadata theo từng ảnh, bổ sung `has_handwriting=true` cho POD và kiểm tra lại box, SHA.
-  - Đã tổng hợp gold đủ 13 ảnh của năm split, chuẩn hóa tên file/thư mục, kiểm tra SHA và box. Hoàn thiện mô tả dataset và phương pháp probe. Đã gán lại gold cho 3 ảnh probe/sweep mới của Duy (nguồn ảnh đã xác nhận). Khi viết mục 2, kiểm tra lại IoU từng giả thuyết trên từng ảnh và thấy yxyx vẫn đạt 0.42 trên probe_damage vì box gần vuông, gần tâm; ảnh có box dài/lệch tâm (invoice, POD) mới phân biệt rõ thứ tự trục.
+  - Lần chạy lại probe thứ hai dùng bản code chưa có converter đã chốt, nên `converted_box_norm1000` rỗng và IoU bằng 0. Phát hiện khi đối chiếu `convention_probe.json` với mục 2, nhờ Duy pull main và chạy lại; lần 3 cho đúng raw box cũ, converted box và IoU khớp báo cáo.
+  - Lệnh `annotate_boxes.py --redo` ghi đè cả dòng gold nên mất ghi chú nguồn ảnh; đã truyền lại `--notes` khi gán lại 3 ảnh probe/sweep.
 
 ## NguyenThiThuHa-2A202603719
 
