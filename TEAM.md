@@ -11,7 +11,7 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
+| 1 | Nguyễn Quang Duy | 2A202603462 | Infra & Sweep Lead | Phụ trách endpoint Colab Qwen3-VL-4B/ngrok, sweep.py, ảnh probe/sweep, chạy thí nghiệm và mục 3 báo cáo; tiến độ chạy thật cần bổ sung bằng kết quả |
 | 2 | Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Hoàn thiện geometry, probe và logic converter; bổ sung kiểm thử; chuẩn bị và gán gold cho 3 ảnh main |
 | 3 | TODO | TODO | Core Pipeline Lead | TODO |
 | 4 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | `DEFENDED_SYSTEM_PROMPT` (Zero-Trust), 3 ảnh injection, phân tích abstention & ASR (mục 5–6), tổng hợp report, rà soát nộp bài |

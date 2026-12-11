@@ -12,7 +12,7 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
+| Nguyễn Quang Duy | 2A202603462 | Infra & Sweep Lead | Phụ trách endpoint Colab/ngrok, find_sweet_spot, ảnh probe/sweep, chạy thí nghiệm và mục 3; kết quả chạy thật chờ bổ sung |
 | Chử Thị Ánh | 2A202603360 | Data & Probe Lead | Geometry, probe, logic converter, kiểm thử và gán gold 3 ảnh main |
 | TODO | TODO | Core Pipeline Lead | TODO |
 | Nguyễn Thị Thu Hà | 2A202603719 | Stress Test & QA Lead | Zero-Trust defended prompt, ảnh injection, mục 5–6, tổng hợp report & QA |
