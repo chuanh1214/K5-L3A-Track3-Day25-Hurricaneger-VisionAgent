@@ -31,7 +31,7 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Vai trò: Data & Probe Lead.
 - Phần đã làm (file / commit):
   - Hoàn thiện `iou`, `box_errors`, `prediction_errors`, `wilson_ci` trong `src/lab25/geometry.py`.
-  - Hoàn thiện `convert_with`, `infer_convention` trong `src/lab25/probe.py` và logic chuyển đổi trong `submission/converter.py`; hai hằng số quy ước còn chờ kết quả probe thật.
+  - Hoàn thiện `convert_with`, `infer_convention` trong `src/lab25/probe.py` và logic chuyển đổi trong `submission/converter.py`; chốt `INFERRED_SCALE="norm1000"`, `INFERRED_ORDER="xyxy"` theo probe thật (mean IoU 0.515, gấp gần 3 lần giả thuyết thứ hai) và viết mục 2 report.
   - Bổ sung `tests/test_data_probe.py` để kiểm tra trường hợp biên, dữ liệu không hợp lệ và cả sáu quy ước tọa độ. Tổng cộng 39 test liên quan đã pass.
   - Chuẩn bị ba ảnh main (`dmg_01`, `pod_01`, `inv_01`), khoanh vùng bằng chứng và lưu nhãn trong `submission/gold.jsonl`; kiểm tra tính hợp lệ của box và SHA-256 ảnh. POD được đánh dấu có chữ viết tay.
   - Commit code: `4567944`. Commit ảnh main và gold: `85cdf5b`.
@@ -42,7 +42,7 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
   - Wilson CI thể hiện độ bất định của tỉ lệ k/n; với ba mẫu, khoảng tin cậy rộng nên kết quả chỉ mang tính minh họa.
 - Khó khăn và cách xử lý:
   - Khi gán nhãn nhiều ảnh trong một lượt, category và claim của damage bị áp cho cả invoice và POD. Đã sửa metadata theo từng ảnh, bổ sung `has_handwriting=true` cho POD và kiểm tra lại box, SHA.
-  - Đã tổng hợp gold đủ 13 ảnh của năm split, chuẩn hóa tên file/thư mục, kiểm tra SHA và box. Hoàn thiện mô tả dataset và phương pháp probe. Còn chờ probe thật để chốt converter, kết quả mục 2; nguồn ảnh và độ rõ chữ ký probe cần Duy xác nhận.
+  - Đã tổng hợp gold đủ 13 ảnh của năm split, chuẩn hóa tên file/thư mục, kiểm tra SHA và box. Hoàn thiện mô tả dataset và phương pháp probe. Đã gán lại gold cho 3 ảnh probe/sweep mới của Duy (nguồn ảnh đã xác nhận). Khi viết mục 2, kiểm tra lại IoU từng giả thuyết trên từng ảnh và thấy yxyx vẫn đạt 0.42 trên probe_damage vì box gần vuông, gần tâm; ảnh có box dài/lệch tâm (invoice, POD) mới phân biệt rõ thứ tự trục.
 
 ## NguyenThiThuHa-2A202603719
 
